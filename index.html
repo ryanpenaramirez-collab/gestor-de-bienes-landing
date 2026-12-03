@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestor de Bienes — Partición Sucesoral y Cálculo Legal en Colombia</title>
+  <!-- Tipografía Inter desde Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS vía CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            gold: {
+              300: '#fcd34d',
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Estilos sutiles adicionales para rangos deslizantes y animación de toast */
+    input[type="range"].legal-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 7px;
+      border-radius: 999px;
+      background: #1e293b;
+      outline: none;
+    }
+    input[type="range"].legal-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #f59e0b;
+      border: 3px solid #0f172a;
+      cursor: pointer;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].legal-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+    input[type="range"].legal-slider::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #f59e0b;
+      border: 3px solid #0f172a;
+      cursor: pointer;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35);
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-emerald-500/20 selection:text-emerald-950">
+
+  <!-- Barra de Navegación Superior -->
+  <header class="sticky top-0 z-40 w-full bg-slate-950/95 backdrop-blur-md border-b border-slate-800 text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-18 py-3">
+        <!-- Marca / Logo -->
+        <a href="#" class="flex items-center gap-3 group">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-700 flex items-center justify-center shadow-lg shadow-emerald-950/50 border border-emerald-400/30 group-hover:scale-105 transition-transform">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m0-16l-7 4m7-4l7 4M5 9l-2 6h4l-2-6zm14 0l-2 6h4l-2-6zM8 21h8" />
+            </svg>
+          </div>
+          <div>
+            <span class="text-base sm:text-lg font-extrabold tracking-tight text-white block leading-none">
+              Gestor de Bienes
+            </span>
+            <span class="text-[11px] uppercase tracking-widest text-amber-400 font-semibold">
+              Sucesiones · Colombia
+            </span>
+          </div>
+        </a>
+
+        <!-- Enlaces de Navegación Desktop -->
+        <nav aria-label="Navegación principal" class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300">
+          <a href="#beneficios" class="hover:text-amber-400 transition-colors">Beneficios</a>
+          <a href="#simulador" class="hover:text-amber-400 transition-colors">Simulador</a>
+          <a href="#como-funciona" class="hover:text-amber-400 transition-colors">Cómo funciona</a>
+          <a href="#precios" class="hover:text-amber-400 transition-colors">Precios</a>
+        </nav>
+
+        <!-- Acciones Desktop -->
+        <div class="hidden md:flex items-center gap-3">
+          <a href="#simulador" class="px-3.5 py-2 rounded-lg text-sm font-semibold text-slate-200 hover:text-white hover:bg-slate-800/80 transition-colors">
+            Simular
+          </a>
+          <button type="button" onclick="openWompiModal()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition-all shadow-md shadow-emerald-950/40 flex items-center gap-2 cursor-pointer">
+            <span>Comprar Licencia</span>
+            <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Botón Menú Móvil -->
+        <button type="button" id="mobileMenuBtn" onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800" aria-label="Abrir menú de navegación" aria-expanded="false">
+          <svg id="menuIconOpen" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+          <svg id="menuIconClose" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Menú Móvil Desplegable -->
+    <div id="mobileMenu" class="hidden md:hidden bg-slate-900 border-b border-slate-800 px-4 pt-2 pb-5 space-y-2">
+      <a href="#beneficios" onclick="closeMobileMenu()" class="block py-2.5 px-3 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-800 hover:text-amber-400">Beneficios</a>
+      <a href="#simulador" onclick="closeMobileMenu()" class="block py-2.5 px-3 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-800 hover:text-amber-400">Simulador</a>
+      <a href="#como-funciona" onclick="closeMobileMenu()" class="block py-2.5 px-3 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-800 hover:text-amber-400">Cómo funciona</a>
+      <a href="#precios" onclick="closeMobileMenu()" class="block py-2.5 px-3 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-800 hover:text-amber-400">Precios</a>
+      <div class="pt-2">
+        <button type="button" onclick="closeMobileMenu(); openWompiModal();" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm flex items-center justify-center gap-2">
+          <span>Adquirir Licencia · $1.200.000 COP</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sección Hero -->
+  <section class="relative overflow-hidden bg-slate-950 text-white pt-12 pb-20 lg:pt-20 lg:pb-28 border-b border-slate-800">
+    <!-- Resplandor ambiental sutil -->
+    <div class="absolute -top-24 right-0 w-[36rem] h-[36rem] rounded-full bg-emerald-600/10 blur-3xl pointer-events-none"></div>
+    <div class="absolute bottom-0 left-0 w-[28rem] h-[28rem] rounded-full bg-amber-500/10 blur-3xl pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div class="grid lg:grid-cols-12 gap-12 items-center">
+        <!-- Columna Izquierda: Propuesta de Valor -->
+        <div class="lg:col-span-6 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900 border border-amber-400/35 text-amber-300 text-xs font-semibold tracking-wide">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span>Software Jurídico y Tributario · Normativa Colombiana</span>
+          </div>
+
+          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-[1.12] text-white">
+            Particiones sucesorales exactas, con <span class="text-amber-400">100% de distribución</span> blindada.
+          </h1>
+
+          <p class="text-base sm:text-lg text-slate-300 leading-relaxed">
+            Calcula hijuelas, estima el impuesto de <strong class="text-white font-semibold">Ganancia Ocasional</strong> y aísla las <strong className="text-white font-semibold">Agencias en Derecho y costos procesales</strong> sin mezclarlos con la masa sucesoral adjudicada. Exporta reportes PDF listos para juzgado o notaría.
+          </p>
+
+          <!-- Botones de Acción (CTAs) -->
+          <div class="flex flex-col sm:flex-row gap-3.5 pt-1">
+            <a href="#simulador" class="px-6 py-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm sm:text-base transition-all shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+              </svg>
+              <span>Probar Simulador en Vivo</span>
+            </a>
+            <button type="button" onclick="openWompiModal()" class="px-6 py-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-400/30 font-bold text-sm sm:text-base transition-all shadow-lg shadow-emerald-950/50 flex items-center justify-center gap-2 cursor-pointer">
+              <span>Comprar Ahora · $1.200.000 COP</span>
+              <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Indicadores de Confianza -->
+          <div class="pt-4 border-t border-slate-800/90 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs sm:text-sm text-slate-300">
+            <div class="flex items-center gap-2">
+              <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              <span>Pago único sin mensualidades</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <svg className="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              <span>Ganancia ocasional y UVT</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <svg className="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              <span>Reportes PDF estructurados</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Tarjeta Visual Interactiva de Arquitectura 100% vs Costos Aislados -->
+        <div class="lg:col-span-6">
+          <div class="rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl overflow-hidden">
+            <!-- Encabezado tipo expediente -->
+            <div class="px-5 py-3.5 bg-slate-950 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400/90"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                <span class="ml-1.5 text-xs font-mono text-slate-400">
+                  RAD. 2026-00842 · TRABAJO DE PARTICIÓN
+                </span>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[11px] font-bold">
+                100.00% MASA ASIGNADA
+              </span>
+            </div>
+
+            <div class="p-5 sm:p-6 space-y-5">
+              <!-- Pestañas interactivas de vista previa -->
+              <div class="flex items-center gap-2 p-1 rounded-xl bg-slate-950 border border-slate-800 text-xs font-semibold">
+                <button type="button" id="tabHijuelas" onclick="switchHeroPreview('hijuelas')" class="flex-1 py-2 px-3 rounded-lg bg-emerald-600 text-white transition-all cursor-pointer">
+                  Masa Sucesoral (100%)
+                </button>
+                <button type="button" id="tabCostos" onclick="switchHeroPreview('costos')" class="flex-1 py-2 px-3 rounded-lg text-slate-400 hover:text-white transition-all cursor-pointer">
+                  Agencias y Costos (Aislados)
+                </button>
+              </div>
+
+              <!-- Vista 1: Hijuelas al 100% -->
+              <div id="heroViewHijuelas" class="space-y-4">
+                <div class="grid grid-cols-2 gap-3.5">
+                  <div class="p-4 rounded-xl bg-slate-950/90 border border-emerald-500/30">
+                    <span class="text-[11px] uppercase tracking-wider text-emerald-400 font-semibold block">Masa Sucesoral Neta</span>
+                    <span class="text-lg sm:text-xl font-extrabold text-white mt-1 block">$540.000.000</span>
+                    <span class="text-[11px] text-slate-400 mt-1 block">Repartida al 100.00% entre herederos</span>
+                  </div>
+                  <div class="p-4 rounded-xl bg-slate-950/90 border border-slate-800">
+                    <span class="text-[11px] uppercase tracking-wider text-amber-400 font-semibold block">Ganancia Ocasional Est.</span>
+                    <span class="text-lg sm:text-xl font-extrabold text-white mt-1 block">$2.707.515</span>
+                    <span class="text-[11px] text-slate-400 mt-1 block">Con exención legal en UVT</span>
+                  </div>
+                </div>
+
+                <div class="rounded-xl border border-slate-800 overflow-hidden bg-slate-950/60 divide-y divide-slate-800/80 text-xs sm:text-sm">
+                  <div class="px-4 py-2.5 bg-slate-800/60 flex justify-between text-[11px] font-bold uppercase tracking-wider text-slate-300">
+                    <span>Asignatario</span>
+                    <span>Participación / Hijuela</span>
+                  </div>
+                  <div class="px-4 py-3 flex items-center justify-between">
+                    <div>
+                      <p class="font-semibold text-white">Heredero 1 · Primer Orden</p>
+                      <span class="text-xs text-emerald-400 font-mono">50.00% exacto</span>
+                    </div>
+                    <span class="font-bold text-white">$270.000.000</span>
+                  </div>
+                  <div class="px-4 py-3 flex items-center justify-between">
+                    <div>
+                      <p class="font-semibold text-white">Heredero 2 · Primer Orden</p>
+                      <span class="text-xs text-emerald-400 font-mono">50.00% exacto</span>
+                    </div>
+                    <span class="font-bold text-white">$270.000.000</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Vista 2: Costos Procesales y Agencias en Derecho Aislados -->
+              <div id="heroViewCostos" class="hidden space-y-4">
+                <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-400/35">
+                  <div class="flex items-start gap-3">
+                    <svg class="w-5 h-5 text-amber-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                    <p class="text-xs text-amber-100 leading-relaxed">
+                      <strong>Capa separada del 100% sucesoral:</strong> Las agencias en derecho y gastos de trámite se controlan en un rubro independiente para evitar que alteren los porcentajes o avalúos de adjudicación.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="rounded-xl border border-slate-800 bg-slate-950/60 divide-y divide-slate-800/80 text-xs sm:text-sm">
+                  <div class="px-4 py-3 flex items-center justify-between">
+                    <span class="text-slate-300 font-medium">Agencias en Derecho fijadas</span>
+                    <span class="font-bold text-amber-400">$16.200.000</span>
+                  </div>
+                  <div class="px-4 py-3 flex items-center justify-between">
+                    <span class="text-slate-300 font-medium">Gastos notariales / radicación / copias</span>
+                    <span class="font-bold text-slate-200">$3.800.000</span>
+                  </div>
+                  <div class="px-4 py-3 flex items-center justify-between bg-slate-900/80 font-bold">
+                    <span class="text-white">Total Costos Procesales Aislados</span>
+                    <span class="text-amber-400">$20.000.000</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Pie de tarjeta con exportación PDF simulada -->
+              <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-800">
+                <span class="text-xs text-slate-400">
+                  Cuadre contable y patrimonial verificado
+                </span>
+                <button type="button" onclick="showToast('Reporte PDF de ejemplo preparado', 'En Gestor de Bienes exportas el PDF completo con hijuelas, impuestos y anexos.')" class="w-full sm:w-auto px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                  <span>Vista previa PDF</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sección de Beneficios Clave -->
+  <section id="beneficios" class="py-20 bg-white border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl mx-auto text-center mb-14">
+        <span class="text-xs font-bold uppercase tracking-widest text-emerald-700">
+          Precisión Legal y Tributaria
+        </span>
+        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 mt-2">
+          Diseñado para evitar descuadres y reprocesos en sucesiones
+        </h2>
+        <p class="text-slate-600 mt-3 text-base sm:text-lg">
+          Cada módulo responde a las exigencias reales de abogados litigantes, notarías y firmas jurídicas en Colombia.
+        </p>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Beneficio 1 -->
+        <article class="p-6 rounded-2xl bg-slate-50 border border-slate-200 hover:border-emerald-500/60 hover:shadow-lg transition-all flex flex-col justify-between">
+          <div>
+            <div class="w-12 h-12 rounded-xl bg-emerald-950 text-emerald-400 flex items-center justify-center mb-5">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+              </svg>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-2">
+              Blindaje del 100% Sucesoral
+            </h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Garantiza la distribución estricta del <strong>100% de la masa sucesoral neta</strong> entre los asignatarios, separada de los costos del proceso para que nunca se descuadren las hijuelas.
+            </p>
+          </div>
+          <span class="mt-5 pt-3 border-t border-slate-200/80 text-xs font-bold text-emerald-800">
+            Cuadre exacto de cuotas
+          </span>
+        </article>
+
+        <!-- Beneficio 2 -->
+        <article class="p-6 rounded-2xl bg-slate-50 border border-slate-200 hover:border-emerald-500/60 hover:shadow-lg transition-all flex flex-col justify-between">
+          <div>
+            <div class="w-12 h-12 rounded-xl bg-slate-900 text-amber-400 flex items-center justify-center mb-5">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-2">
+              Ganancia Ocasional (Colombia)
+            </h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Estima el impuesto de ganancia ocasional por asignatario bajo parámetros tributarios colombianos y topes en <strong>UVT</strong>, facilitando la planeación y asesoría fiscal del caso.
+            </p>
+          </div>
+          <span class="mt-5 pt-3 border-t border-slate-200/80 text-xs font-bold text-amber-700">
+            Cálculo con referencia UVT
+          </span>
+        </article>
+
+        <!-- Beneficio 3 -->
+        <article class="p-6 rounded-2xl bg-slate-50 border border-slate-200 hover:border-emerald-500/60 hover:shadow-lg transition-all flex flex-col justify-between">
+          <div>
+            <div class="w-12 h-12 rounded-xl bg-emerald-950 text-amber-400 flex items-center justify-center mb-5">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+              </svg>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-2">
+              Agencias en Derecho y Costos
+            </h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Registra y desglosa <strong>agencias en derecho</strong> y costos procesales en un bloque independiente, manteniendo total claridad frente a clientes, juzgados y notarías.
+            </p>
+          </div>
+          <span className="mt-5 pt-3 border-t border-slate-200/80 text-xs font-bold text-emerald-800">
+            Costos aislados sin cruce
+          </span>
+        </article>
+
+        <!-- Beneficio 4 -->
+        <article className="p-6 rounded-2xl bg-slate-50 border border-slate-200 hover:border-emerald-500/60 hover:shadow-lg transition-all flex flex-col justify-between">
+          <div>
+            <div className="w-12 h-12 rounded-xl bg-slate-900 text-emerald-400 flex items-center justify-center mb-5">
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <h3 className="text-lg font-bold text-slate-900 mb-2">
+              Reportes PDF Listos para Radicar
+            </h3>
+            <p className="text-sm text-slate-600 leading-relaxed">
+              Genera informes limpios, ordenados y legibles con el resumen patrimonial, adjudicación de hijuelas, impuestos estimados y costos del trámite en segundos.
+            </p>
+          </div>
+          <span className="mt-5 pt-3 border-t border-slate-200/80 text-xs font-bold text-slate-700">
+            Presentación ejecutiva en PDF
+          </span>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Simulador Interactivo de Sucesión y Partición -->
+  <section id="simulador" class="py-20 bg-slate-950 text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl mx-auto text-center mb-12">
+        <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-xs font-bold uppercase tracking-wider">
+          Simulador Interactivo en Tiempo Real
+        </span>
+        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-white mt-3">
+          Calcula la partición sucesoral y comprueba el blindaje del 100%
+        </h2>
+        <p class="text-slate-300 mt-3 text-sm sm:text-base">
+          Ajusta el avalúo bruto, los pasivos, el número de herederos y las agencias en derecho o costos del proceso.
+        </p>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-8 items-start">
+        <!-- Panel de Entradas (Izquierda) -->
+        <div class="lg:col-span-5 rounded-2xl bg-slate-900 border border-slate-800 p-6 sm:p-7 space-y-6">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3.5">
+            <h3 class="text-base font-bold text-white">Datos de la Sucesión</h3>
+            <button type="button" onclick="resetSimulator()" class="text-xs font-semibold text-amber-400 hover:text-amber-300 underline cursor-pointer">
+              Restablecer ejemplo
+            </button>
+          </div>
+
+          <!-- 1. Total Activos Brutos (COP) -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <label for="grossAssetsInput" class="text-xs sm:text-sm font-semibold text-slate-200">
+                Total Activos Brutos (COP)
+              </label>
+              <span id="grossAssetsBadge" class="text-xs sm:text-sm font-extrabold text-emerald-400 font-mono">
+                $600.000.000
+              </span>
+            </div>
+            <input type="number" id="grossAssetsInput" min="0" step="1000000" value="600000000" oninput="syncFromNumber('grossAssets')" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-mono focus:outline-none focus:border-amber-400" />
+            <input type="range" id="grossAssetsRange" min="50000000" max="3000000000" step="10000000" value="600000000" oninput="syncFromRange('grossAssets')" class="w-full legal-slider" aria-label="Deslizador de Total Activos Brutos" />
+          </div>
+
+          <!-- 2. Pasivos / Deudas (COP) -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <label for="liabilitiesInput" class="text-xs sm:text-sm font-semibold text-slate-200">
+                Pasivos / Deudas Sucesorales (COP)
+              </label>
+              <span id="liabilitiesBadge" class="text-xs sm:text-sm font-bold text-slate-300 font-mono">
+                $60.000.000
+              </span>
+            </div>
+            <input type="number" id="liabilitiesInput" min="0" step="1000000" value="60000000" oninput="syncFromNumber('liabilities')" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-mono focus:outline-none focus:border-amber-400" />
+            <input type="range" id="liabilitiesRange" min="0" max="1000000000" step="5000000" value="60000000" oninput="syncFromRange('liabilities')" class="w-full legal-slider" aria-label="Deslizador de Pasivos y Deudas" />
+          </div>
+
+          <!-- 3. Número de Herederos / Asignatarios -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <label for="heirsInput" class="text-xs sm:text-sm font-semibold text-slate-200">
+                Número de Herederos / Asignatarios
+              </label>
+              <span id="heirsBadge" class="text-xs sm:text-sm font-extrabold text-amber-400">
+                3 asignatarios
+              </span>
+            </div>
+            <div class="flex items-center gap-2">
+              <input type="number" id="heirsInput" min="1" max="20" step="1" value="3" oninput="recalculateSimulator()" class="w-24 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-mono font-bold focus:outline-none focus:border-amber-400" />
+              <div class="flex-1 grid grid-cols-5 gap-1.5">
+                <button type="button" onclick="setHeirsPreset(1)" class="py-2 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 cursor-pointer">1</button>
+                <button type="button" onclick="setHeirsPreset(2)" class="py-2 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 cursor-pointer">2</button>
+                <button type="button" onclick="setHeirsPreset(3)" class="py-2 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 cursor-pointer">3</button>
+                <button type="button" onclick="setHeirsPreset(4)" class="py-2 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 cursor-pointer">4</button>
+                <button type="button" onclick="setHeirsPreset(6)" class="py-2 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 cursor-pointer">6</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. Agencias en Derecho y Costos del Proceso (COP) -->
+          <div class="space-y-2 pt-3 border-t border-slate-800">
+            <div class="flex items-center justify-between gap-2">
+              <label for="processCostsInput" class="text-xs sm:text-sm font-semibold text-amber-300">
+                Agencias en Derecho / Costos del Proceso (COP)
+              </label>
+              <span id="processCostsBadge" class="text-xs sm:text-sm font-extrabold text-amber-400 font-mono">
+                $21.600.000
+              </span>
+            </div>
+            <input type="number" id="processCostsInput" min="0" step="500000" value="21600000" oninput="syncFromNumber('processCosts')" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-amber-500/40 text-white text-sm font-mono focus:outline-none focus:border-amber-400" />
+            <input type="range" id="processCostsRange" min="0" max="150000000" step="1000000" value="21600000" oninput="syncFromRange('processCosts')" class="w-full legal-slider" aria-label="Deslizador de Agencias en Derecho y Costos del Proceso" />
+            <p class="text-[11px] text-slate-400 leading-relaxed">
+              Este valor se controla de forma aislada y <strong class="text-slate-200">no se descuenta del 100%</strong> de la masa sucesoral repartida en la tabla de hijuelas.
+            </p>
+          </div>
+        </div>
+
+        <!-- Panel de Resultados (Derecha) -->
+        <div class="lg:col-span-7 rounded-2xl bg-white text-slate-900 border border-slate-200 shadow-2xl overflow-hidden">
+          <!-- Cabecera de Resultados -->
+          <div class="px-6 py-4 bg-slate-100 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
+                Liquidación Ilustrativa de Partición
+              </span>
+              <h3 class="text-base sm:text-lg font-extrabold text-slate-900">
+                Distribución del 100% de la Masa Sucesoral Neta
+              </h3>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs font-extrabold">
+              Asignación: <span id="totalPctLabel">100.00%</span>
+            </span>
+          </div>
+
+          <div class="p-6 space-y-6">
+            <!-- Tarjetas KPI Principales -->
+            <div class="grid sm:grid-cols-3 gap-4">
+              <!-- Masa Sucesoral Neta -->
+              <div class="p-4 rounded-xl bg-emerald-50/80 border border-emerald-200">
+                <span class="text-xs font-semibold text-emerald-900 block">Masa Sucesoral Neta (100%)</span>
+                <span id="netEstateDisplay" class="text-lg sm:text-xl font-black text-emerald-950 mt-1 block font-mono">
+                  $540.000.000
+                </span>
+                <span class="text-[11px] text-emerald-800 mt-1 block">Activos brutos menos pasivos</span>
+              </div>
+
+              <!-- Cuota por Heredero -->
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="text-xs font-semibold text-slate-600 block">Hijuela por Heredero</span>
+                <span id="perHeirDisplay" class="text-lg sm:text-xl font-black text-slate-900 mt-1 block font-mono">
+                  $180.000.000
+                </span>
+                <span id="perHeirPctLabel" class="text-[11px] text-slate-500 mt-1 block font-mono">
+                  33.33% de la masa neta
+                </span>
+              </div>
+
+              <!-- Costos Procesales y Agencias en Derecho Aislados -->
+              <div class="p-4 rounded-xl bg-amber-50 border border-amber-300/80">
+                <span class="text-xs font-bold text-amber-950 block">Agencias y Costos (Aislados)</span>
+                <span id="isolatedCostsDisplay" class="text-lg sm:text-xl font-black text-amber-800 mt-1 block font-mono">
+                  $21.600.000
+                </span>
+                <span id="perHeirCostLabel" class="text-[11px] text-amber-900 mt-1 block">
+                  Ref. $7.200.000 por asignatario
+                </span>
+              </div>
+            </div>
+
+            <!-- Bloque de Estimación de Ganancia Ocasional (COP y UVT) -->
+            <div class="p-4 sm:p-5 rounded-2xl bg-slate-900 text-white border border-slate-800 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                  <h4 class="text-sm font-extrabold text-amber-300 uppercase tracking-wide">
+                    Estimación Ilustrativa de Ganancia Ocasional (Colombia)
+                  </h4>
+                </div>
+                <span class="text-[11px] font-mono text-slate-400">
+                  Parámetro sim.: UVT $<span id="uvtValueLabel">52.374</span> · Exención 3.250 UVT · Tarifa 15%
+                </span>
+              </div>
+
+              <div class="grid sm:grid-cols-3 gap-4 pt-1">
+                <div>
+                  <span class="text-[11px] text-slate-400 block">Exención Referencial (3.250 UVT)</span>
+                  <span id="exemptAmountDisplay" class="text-sm sm:text-base font-bold text-emerald-400 font-mono mt-0.5 block">
+                    $170.215.500
+                  </span>
+                </div>
+                <div>
+                  <span class="text-[11px] text-slate-400 block">Impuesto Est. por Heredero</span>
+                  <span id="taxPerHeirDisplay" class="text-sm sm:text-base font-bold text-white font-mono mt-0.5 block">
+                    $1.467.675
+                  </span>
+                  <span id="taxPerHeirUvtLabel" class="text-[11px] text-slate-400 font-mono block">
+                    ≈ 28,02 UVT
+                  </span>
+                </div>
+                <div>
+                  <span class="text-[11px] text-slate-400 block">Ganancia Ocasional Total Est.</span>
+                  <span id="taxTotalDisplay" class="text-sm sm:text-base font-extrabold text-amber-400 font-mono mt-0.5 block">
+                    $4.403.025
+                  </span>
+                  <span id="taxTotalUvtLabel" class="text-[11px] text-slate-400 font-mono block">
+                    ≈ 84,07 UVT
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tabla Dinámica de Asignatarios (100% de la Masa Sucesoral Neta) -->
+            <div>
+              <div class="flex items-center justify-between mb-2.5">
+                <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-600">
+                  Detalle de Hijuelas (100% del Patrimonio Neto Repartido)
+                </h4>
+                <button type="button" onclick="showToast('Simulación lista para exportar', 'Adquiere tu licencia de Gestor de Bienes para generar el PDF oficial del expediente.')" class="text-xs font-bold text-emerald-700 hover:text-emerald-900 flex items-center gap-1 cursor-pointer">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                  <span>Generar PDF</span>
+                </button>
+              </div>
+              <div class="border border-slate-200 rounded-xl overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr class="bg-slate-900 text-white">
+                      <th class="py-2.5 px-4 font-semibold">Asignatario</th>
+                      <th class="py-2.5 px-3 font-semibold text-right">% Cuota</th>
+                      <th class="py-2.5 px-4 font-semibold text-right">Hijuela Adjudicada</th>
+                      <th class="py-2.5 px-4 font-semibold text-right">Gan. Ocasional Est.</th>
+                    </tr>
+                  </thead>
+                  <tbody id="heirsTableBody" class="divide-y divide-slate-200">
+                    <!-- Filas generadas dinámicamente por JavaScript -->
+                  </tbody>
+                  <tfoot>
+                    <tr class="bg-emerald-50 font-extrabold text-slate-950 border-t-2 border-slate-300">
+                      <td class="py-3 px-4">TOTAL MASA SUCESORAL</td>
+                      <td id="tableTotalPct" class="py-3 px-3 text-right font-mono text-emerald-800">100.00%</td>
+                      <td id="tableTotalNet" class="py-3 px-4 text-right font-mono text-emerald-950">$540.000.000</td>
+                      <td id="tableTotalTax" class="py-3 px-4 text-right font-mono text-slate-900">$4.403.025</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+
+            <!-- Aviso Aclaratorio Obligatorio del Simulador -->
+            <div class="p-3.5 rounded-xl bg-slate-100 border border-slate-200 text-[11px] sm:text-xs text-slate-600 leading-relaxed">
+              <strong>Aviso ilustrativo:</strong> Las cifras de este simulador son orientativas y de carácter pedagógico/demostrativo. El cálculo definitivo de la partición, los órdenes hereditarios, la porción conyugal o gananciales y el impuesto de ganancia ocasional deben validarse conforme a la normativa civil y tributaria vigente en Colombia y al criterio profesional del abogado, contador o notario responsable.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sección Cómo Funciona (3 Pasos) -->
+  <section id="como-funciona" class="py-20 bg-white border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl mx-auto text-center mb-14">
+        <span class="text-xs font-bold uppercase tracking-widest text-emerald-700">
+          Flujo Directo y Ordenado
+        </span>
+        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 mt-2">
+          Cómo funciona Gestor de Bienes en 3 pasos
+        </h2>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-8">
+        <!-- Paso 1 -->
+        <div class="p-7 rounded-2xl bg-slate-50 border border-slate-200 relative">
+          <div class="flex items-center justify-between mb-5">
+            <span class="text-3xl font-black font-mono text-emerald-700">01</span>
+            <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 text-[11px] font-bold">
+              Paso 1
+            </span>
+          </div>
+          <h3 class="text-lg font-extrabold text-slate-900 mb-2">
+            1. Inventario y avalúo
+          </h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Registra los bienes del causante o sociedad conyugal, su avalúo y los pasivos sucesorales para determinar con precisión la masa sucesoral neta.
+          </p>
+        </div>
+
+        <!-- Paso 2 -->
+        <div class="p-7 rounded-2xl bg-slate-50 border border-slate-200 relative">
+          <div class="flex items-center justify-between mb-5">
+            <span class="text-3xl font-black font-mono text-amber-600">02</span>
+            <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-950 text-[11px] font-bold">
+              Paso 2
+            </span>
+          </div>
+          <h3 class="text-lg font-extrabold text-slate-900 mb-2">
+            2. Asignatarios y porcentajes
+          </h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Define los herederos o asignatarios, verifica que la adjudicación sume el <strong>100%</strong> y separa las agencias en derecho y costos procesales en su propia capa.
+          </p>
+        </div>
+
+        <!-- Paso 3 -->
+        <div class="p-7 rounded-2xl bg-slate-50 border border-slate-200 relative">
+          <div class="flex items-center justify-between mb-5">
+            <span class="text-3xl font-black font-mono text-emerald-700">03</span>
+            <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 text-[11px] font-bold">
+              Paso 3
+            </span>
+          </div>
+          <h3 class="text-lg font-extrabold text-slate-900 mb-2">
+            3. Liquidación y reporte PDF
+          </h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Revisa el cuadro de adjudicación, la estimación de ganancia ocasional y los costos del proceso, y exporta un reporte PDF listo para anexar o presentar.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sección de Precios y Checkout Wompi -->
+  <section id="precios" class="py-20 bg-slate-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl mx-auto text-center mb-12">
+        <span class="text-xs font-bold uppercase tracking-widest text-emerald-700">
+          Licenciamiento Claro · Sin Mensualidades
+        </span>
+        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 mt-2">
+          Plan Principal de Pago Único
+        </h2>
+        <p class="text-slate-600 mt-3 text-base sm:text-lg">
+          Adquiere tu licencia por un único pago y mantén tu herramienta al día cuando lo desees con una actualización anual opcional.
+        </p>
+      </div>
+
+      <div class="max-w-4xl mx-auto rounded-3xl bg-slate-950 text-white border border-slate-800 shadow-2xl overflow-hidden grid md:grid-cols-12">
+        <!-- Columna Izquierda: Qué incluye -->
+        <div class="md:col-span-7 p-7 sm:p-10 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-xs font-bold">
+            <span>Licencia Profesional · Pago Único</span>
+          </div>
+
+          <div>
+            <h3 class="text-2xl font-black text-white">
+              Gestor de Bienes — Licencia Completa
+            </h3>
+            <p class="text-slate-300 text-sm mt-2">
+              Ideal para abogados litigantes, consultorios jurídicos, notarías y despachos que gestionan procesos sucesorales.
+            </p>
+          </div>
+
+          <ul class="space-y-3 text-sm text-slate-200">
+            <li class="flex items-start gap-3">
+              <svg class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              <span>Distribución estricta del <strong>100% de la masa sucesoral</strong> separada de costos procesales.</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <svg class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              <span>Módulo de <strong>Agencias en Derecho</strong> y gastos del trámite claramente discriminados.</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <svg class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              <span>Estimación de <strong>Ganancia Ocasional</strong> bajo parámetros colombianos y UVT.</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <svg class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              <span>Generación de <strong>reportes en PDF</strong> claros y estructurados para el expediente.</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <svg class="w-5 h-5 text-amber-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              <span><strong>Sin suscripciones mensuales obligatorias</strong> ni cobros ocultos por liquidación.</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Columna Derecha: Precio, Actualización Anual Opcional y Botón Wompi -->
+        <div class="md:col-span-5 bg-slate-900 p-7 sm:p-10 border-t md:border-t-0 md:border-l border-slate-800 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400 block">
+              Pago Único
+            </span>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="text-3xl sm:text-4xl font-black text-white font-mono">
+                $1.200.000
+              </span>
+              <span class="text-sm font-bold text-amber-400">COP</span>
+            </div>
+            <p class="text-xs text-emerald-400 font-semibold mt-1">
+              Sin cobros recurrentes mensuales
+            </p>
+
+            <!-- Detalle de actualización anual opcional -->
+            <div class="mt-6 p-4 rounded-2xl bg-slate-950 border border-amber-400/30 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-amber-300">Actualización anual opcional</span>
+                <span class="text-xs font-extrabold text-white font-mono">$250.000 COP/año</span>
+              </div>
+              <p class="text-[11px] text-slate-400 leading-relaxed">
+                Totalmente opcional para mantener al día parámetros de UVT, normativa tributaria o mejoras posteriores.
+              </p>
+            </div>
+          </div>
+
+          <div class="mt-8 space-y-3">
+            <button type="button" onclick="openWompiModal()" class="w-full py-4 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm sm:text-base transition-all shadow-lg shadow-emerald-950/60 flex items-center justify-center gap-2 cursor-pointer">
+              <svg class="w-5 h-5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+              <span>Pagar con Wompi</span>
+            </button>
+            <p class="text-center text-[11px] text-slate-400">
+              PSE · Tarjetas Crédito/Débito · Nequi
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pie de Página (Footer) -->
+  <footer class="bg-slate-950 text-slate-400 border-t border-slate-900 py-12 text-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+      <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-emerald-700 flex items-center justify-center text-white font-black">
+            GB
+          </div>
+          <div>
+            <span class="text-sm font-extrabold text-white block">Gestor de Bienes</span>
+            <span class="text-[11px] text-slate-500">Partición Sucesoral y Cálculo Legal · Colombia</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-6 text-slate-300 font-medium">
+          <a href="#beneficios" class="hover:text-amber-400 transition-colors">Beneficios</a>
+          <a href="#simulador" class="hover:text-amber-400 transition-colors">Simulador</a>
+          <a href="#como-funciona" class="hover:text-amber-400 transition-colors">Cómo funciona</a>
+          <a href="#precios" class="hover:text-amber-400 transition-colors">Precios</a>
+          <a href="mailto:contacto@gestordebienes.co" class="text-amber-400 hover:underline">
+            contacto@gestordebienes.co
+          </a>
+        </div>
+      </div>
+
+      <div class="pt-6 border-t border-slate-900 flex flex-col lg:flex-row justify-between gap-4 text-[11px] text-slate-500 leading-relaxed">
+        <p class="max-w-4xl">
+          <strong class="text-slate-400">Disclaimer Legal y Tributario:</strong> Gestor de Bienes es una herramienta de apoyo para el cálculo sucesoral, partición patrimonial, estimación de ganancia ocasional y organización de costos procesales. No sustituye la asesoría jurídica o contable profesional ni constituye concepto oficial de la DIAN o de autoridad judicial/notarial alguna. Cada liquidación debe ser revisada bajo responsabilidad del profesional o despacho interviniente.
+        </p>
+        <p class="shrink-0 text-slate-400">
+          © <span id="currentYear">2026</span> Gestor de Bienes. Todos los derechos reservados.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Notificación Toast (reemplaza alertas nativas) -->
+  <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 max-w-sm rounded-2xl bg-slate-900 text-white border border-amber-400/40 shadow-2xl p-4 animate-fade-up">
+    <div class="flex items-start gap-3">
+      <div class="w-8 h-8 rounded-lg bg-emerald-600/20 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+      </div>
+      <div class="flex-1 text-xs">
+        <p id="toastTitle" class="font-bold text-white"></p>
+        <p id="toastMessage" class="text-slate-300 mt-0.5 leading-relaxed"></p>
+      </div>
+      <button type="button" onclick="hideToast()" class="text-slate-400 hover:text-white cursor-pointer" aria-label="Cerrar aviso">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal Interactivo de Checkout Wompi -->
+  <div id="wompiModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="wompiModalTitle">
+    <div class="w-full max-w-lg rounded-2xl bg-white text-slate-900 border border-slate-200 shadow-2xl overflow-hidden my-8 animate-fade-up">
+      <!-- Encabezado del Modal -->
+      <div class="px-6 py-4 bg-slate-950 text-white flex items-center justify-between border-b border-slate-800">
+        <div>
+          <h3 id="wompiModalTitle" class="text-base font-extrabold">
+            Checkout Wompi · Gestor de Bienes
+          </h3>
+          <p class="text-[11px] text-slate-400">
+            PSE · Tarjetas Crédito/Débito · Nequi · Pago único $1.200.000 COP
+          </p>
+        </div>
+        <button type="button" onclick="closeWompiModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer" aria-label="Cerrar ventana de pago">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Formulario de Compra -->
+      <form id="wompiCheckoutForm" onsubmit="handleWompiSubmit(event)" class="p-6 space-y-4">
+        <!-- Resumen del plan -->
+        <div class="p-4 rounded-xl bg-emerald-50/80 border border-emerald-200 flex items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-extrabold text-emerald-950 block">
+              Licencia Principal — Pago Único
+            </span>
+            <span class="text-[11px] text-emerald-800 block">
+              Actualización anual opcional: $250.000 COP/año
+            </span>
+          </div>
+          <div class="text-right">
+            <span class="text-base sm:text-lg font-black text-slate-950 font-mono block">$1.200.000</span>
+            <span class="text-[10px] font-bold text-slate-600">COP</span>
+          </div>
+        </div>
+
+        <!-- Instrucción para insertar Llave Pública de Wompi -->
+        <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-[11px] text-amber-950 leading-relaxed">
+          <strong>Integración Wompi:</strong> Reemplaza <code class="px-1.5 py-0.5 rounded bg-amber-100 font-mono font-bold">WOMPI_PUBLIC_KEY_PLACEHOLDER</code> en el script inferior con tu llave pública real (<code class="font-mono">pub_test_...</code> o <code class="font-mono">pub_prod_...</code>) y conecta el endpoint de firma de integridad si usas Widget oficial.
+        </div>
+
+        <!-- Datos del comprador / firma jurídica -->
+        <div class="space-y-3">
+          <div>
+            <label for="buyerName" class="block text-xs font-bold text-slate-700 mb-1">
+              Nombre completo o Firma Jurídica / Notaría *
+            </label>
+            <input type="text" id="buyerName" required placeholder="Ej. Dra. Laura Restrepo / Restrepo & Abogados" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="buyerDoc" class="block text-xs font-bold text-slate-700 mb-1">
+                Cédula o NIT *
+              </label>
+              <input type="text" id="buyerDoc" required placeholder="Ej. 1.094.882.110" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+            <div>
+              <label for="buyerPhone" class="block text-xs font-bold text-slate-700 mb-1">
+                Teléfono / WhatsApp *
+              </label>
+              <input type="tel" id="buyerPhone" required placeholder="Ej. 315 234 5678" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+          </div>
+
+          <div>
+            <label for="buyerEmail" class="block text-xs font-bold text-slate-700 mb-1">
+              Correo electrónico para entrega de licencia *
+            </label>
+            <input type="email" id="buyerEmail" required placeholder="contacto@despacho.com.co" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          </div>
+
+          <!-- Selección de método de pago soportado por Wompi -->
+          <div>
+            <span class="block text-xs font-bold text-slate-700 mb-1.5">
+              Método de pago en Wompi
+            </span>
+            <div class="grid grid-cols-3 gap-2">
+              <label class="cursor-pointer">
+                <input type="radio" name="wompiMethod" value="PSE" checked class="sr-only peer" />
+                <div class="py-2.5 px-2 rounded-xl border border-slate-300 peer-checked:bg-slate-900 peer-checked:text-amber-300 peer-checked:border-slate-900 text-xs font-bold text-center text-slate-700 transition-colors">
+                  PSE
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="wompiMethod" value="Tarjetas" class="sr-only peer" />
+                <div class="py-2.5 px-2 rounded-xl border border-slate-300 peer-checked:bg-slate-900 peer-checked:text-amber-300 peer-checked:border-slate-900 text-xs font-bold text-center text-slate-700 transition-colors">
+                  Tarjetas
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="wompiMethod" value="Nequi" class="sr-only peer" />
+                <div class="py-2.5 px-2 rounded-xl border border-slate-300 peer-checked:bg-slate-900 peer-checked:text-amber-300 peer-checked:border-slate-900 text-xs font-bold text-center text-slate-700 transition-colors">
+                  Nequi
+                </div>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Botón de Continuar -->
+        <div class="pt-2">
+          <button type="submit" class="w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer">
+            <span>Continuar con Wompi ($1.200.000 COP)</span>
+            <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+        </div>
+      </form>
+
+      <!-- Estado de Confirmación / Resumen Local -->
+      <div id="wompiConfirmationBox" class="hidden p-7 text-center space-y-4">
+        <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+        <h4 class="text-lg font-extrabold text-slate-900">
+          Solicitud de Licencia Preparada
+        </h4>
+        <p id="wompiSummaryText" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></p>
+        <div id="wompiDetailCard" class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-left text-xs text-slate-700 space-y-1 font-mono"></div>
+        <button type="button" onclick="resetAndCloseWompiModal()" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm cursor-pointer">
+          Cerrar ventana
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript Vanilla Autocontenido -->
+  <script>
+    // =========================================================================
+    // Configuración de parámetros de referencia (Colombia)
+    // =========================================================================
+    const LICENSE_PRICE_COP = 1200000;          // Pago único plan principal: $1.200.000 COP
+    const ANNUAL_UPDATE_PRICE_COP = 250000;     // Actualización anual opcional: $250.000 COP/año
+    const WOMPI_PUBLIC_KEY = 'WOMPI_PUBLIC_KEY_PLACEHOLDER'; // Reemplazar con pub_test_... o pub_prod_...
+
+    // Parámetros ilustrativos para estimación de Ganancia Ocasional
+    const ILLUSTRATIVE_UVT = 52374;             // Valor ilustrativo de referencia UVT (COP)
+    const EXENCION_UVT = 3250;                  // Exención ilustrativa por asignatario (3.250 UVT)
+    const GANANCIA_OCASIONAL_RATE = 0.15;       // Tarifa ilustrativa del 15%
+
+    // Formateador de moneda en Pesos Colombianos (COP)
+    const copFormatter = new Intl.NumberFormat('es-CO', {
+      style: 'currency',
+      currency: 'COP',
+      maximumFractionDigits: 0
+    });
+
+    // Formateador numérico con decimales para UVT
+    const uvtFormatter = new Intl.NumberFormat('es-CO', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+
+    function formatCOP(amount) {
+      return copFormatter.format(Math.round(Number(amount) || 0));
+    }
+
+    // =========================================================================
+    // Navegación Móvil y Vista Previa del Hero
+    // =========================================================================
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobileMenu');
+      const btn = document.getElementById('mobileMenuBtn');
+      const iconOpen = document.getElementById('menuIconOpen');
+      const iconClose = document.getElementById('menuIconClose');
+      const isHidden = menu.classList.contains('hidden');
+
+      menu.classList.toggle('hidden');
+      iconOpen.classList.toggle('hidden', isHidden);
+      iconClose.classList.toggle('hidden', !isHidden);
+      btn.setAttribute('aria-expanded', String(isHidden));
+    }
+
+    function closeMobileMenu() {
+      const menu = document.getElementById('mobileMenu');
+      const btn = document.getElementById('mobileMenuBtn');
+      const iconOpen = document.getElementById('menuIconOpen');
+      const iconClose = document.getElementById('menuIconClose');
+      menu.classList.add('hidden');
+      iconOpen.classList.remove('hidden');
+      iconClose.classList.add('hidden');
+      btn.setAttribute('aria-expanded', 'false');
+    }
+
+    function switchHeroPreview(tab) {
+      const tabHijuelas = document.getElementById('tabHijuelas');
+      const tabCostos = document.getElementById('tabCostos');
+      const viewHijuelas = document.getElementById('heroViewHijuelas');
+      const viewCostos = document.getElementById('heroViewCostos');
+
+      if (tab === 'hijuelas') {
+        tabHijuelas.className = 'flex-1 py-2 px-3 rounded-lg bg-emerald-600 text-white transition-all cursor-pointer';
+        tabCostos.className = 'flex-1 py-2 px-3 rounded-lg text-slate-400 hover:text-white transition-all cursor-pointer';
+        viewHijuelas.classList.remove('hidden');
+        viewCostos.classList.add('hidden');
+      } else {
+        tabCostos.className = 'flex-1 py-2 px-3 rounded-lg bg-amber-500 text-slate-950 font-bold transition-all cursor-pointer';
+        tabHijuelas.className = 'flex-1 py-2 px-3 rounded-lg text-slate-400 hover:text-white transition-all cursor-pointer';
+        viewCostos.classList.remove('hidden');
+        viewHijuelas.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // Notificación Toast
+    // =========================================================================
+    let toastTimeout = null;
+    function showToast(title, message) {
+      const toast = document.getElementById('toastBanner');
+      document.getElementById('toastTitle').textContent = title;
+      document.getElementById('toastMessage').textContent = message;
+      toast.classList.remove('hidden');
+
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        hideToast();
+      }, 4200);
+    }
+
+    function hideToast() {
+      document.getElementById('toastBanner').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // Simulador de Sucesión y Partición
+    // =========================================================================
+    function syncFromRange(field) {
+      const inputEl = document.getElementById(field + 'Input');
+      const rangeEl = document.getElementById(field + 'Range');
+      inputEl.value = rangeEl.value;
+      recalculateSimulator();
+    }
+
+    function syncFromNumber(field) {
+      const inputEl = document.getElementById(field + 'Input');
+      const rangeEl = document.getElementById(field + 'Range');
+      const numericVal = Math.max(0, Number(inputEl.value) || 0);
+      if (rangeEl) {
+        rangeEl.value = Math.min(numericVal, Number(rangeEl.max));
+      }
+      recalculateSimulator();
+    }
+
+    function setHeirsPreset(count) {
+      document.getElementById('heirsInput').value = count;
+      recalculateSimulator();
+    }
+
+    function resetSimulator() {
+      document.getElementById('grossAssetsInput').value = 600000000;
+      document.getElementById('grossAssetsRange').value = 600000000;
+      document.getElementById('liabilitiesInput').value = 60000000;
+      document.getElementById('liabilitiesRange').value = 60000000;
+      document.getElementById('heirsInput').value = 3;
+      document.getElementById('processCostsInput').value = 21600000;
+      document.getElementById('processCostsRange').value = 21600000;
+      recalculateSimulator();
+      showToast('Valores restablecidos', 'Se cargó el escenario de ejemplo de partición sucesoral.');
+    }
+
+    function recalculateSimulator() {
+      const grossAssets = Math.max(0, Number(document.getElementById('grossAssetsInput').value) || 0);
+      const liabilities = Math.max(0, Number(document.getElementById('liabilitiesInput').value) || 0);
+      let heirs = Math.floor(Number(document.getElementById('heirsInput').value) || 1);
+      if (heirs < 1) heirs = 1;
+      if (heirs > 50) heirs = 50;
+
+      // Agencias en derecho / costos del proceso: controlados de forma aislada
+      const processCosts = Math.max(0, Number(document.getElementById('processCostsInput').value) || 0);
+
+      // Masa sucesoral neta (distribuida estrictamente al 100% entre asignatarios)
+      const netEstate = Math.max(0, grossAssets - liabilities);
+      const sharePct = 100 / heirs;
+      const perHeirShare = netEstate / heirs;
+      const perHeirCostRef = processCosts / heirs;
+
+      // Estimación ilustrativa de Ganancia Ocasional por asignatario
+      const exemptCOP = EXENCION_UVT * ILLUSTRATIVE_UVT;
+      const taxablePerHeir = Math.max(0, perHeirShare - exemptCOP);
+      const taxPerHeir = Math.round(taxablePerHeir * GANANCIA_OCASIONAL_RATE);
+      const totalTax = taxPerHeir * heirs;
+
+      const taxPerHeirUvt = taxPerHeir / ILLUSTRATIVE_UVT;
+      const totalTaxUvt = totalTax / ILLUSTRATIVE_UVT;
+
+      // Actualizar badges de entrada
+      document.getElementById('grossAssetsBadge').textContent = formatCOP(grossAssets);
+      document.getElementById('liabilitiesBadge').textContent = formatCOP(liabilities);
+      document.getElementById('heirsBadge').textContent = heirs === 1 ? '1 asignatario' : `${heirs} asignatarios`;
+      document.getElementById('processCostsBadge').textContent = formatCOP(processCosts);
+
+      // Actualizar KPIs principales
+      document.getElementById('totalPctLabel').textContent = '100.00%';
+      document.getElementById('netEstateDisplay').textContent = formatCOP(netEstate);
+      document.getElementById('perHeirDisplay').textContent = formatCOP(perHeirShare);
+      document.getElementById('perHeirPctLabel').textContent = `${sharePct.toFixed(2)}% de la masa neta`;
+      document.getElementById('isolatedCostsDisplay').textContent = formatCOP(processCosts);
+      document.getElementById('perHeirCostLabel').textContent = `Ref. ${formatCOP(perHeirCostRef)} por asignatario`;
+
+      // Actualizar bloque de Ganancia Ocasional
+      document.getElementById('uvtValueLabel').textContent = new Intl.NumberFormat('es-CO').format(ILLUSTRATIVE_UVT);
+      document.getElementById('exemptAmountDisplay').textContent = formatCOP(exemptCOP);
+      document.getElementById('taxPerHeirDisplay').textContent = formatCOP(taxPerHeir);
+      document.getElementById('taxPerHeirUvtLabel').textContent = `≈ ${uvtFormatter.format(taxPerHeirUvt)} UVT`;
+      document.getElementById('taxTotalDisplay').textContent = formatCOP(totalTax);
+      document.getElementById('taxTotalUvtLabel').textContent = `≈ ${uvtFormatter.format(totalTaxUvt)} UVT`;
+
+      // Construir filas de la tabla de asignatarios (hasta 12 visibles o total exacto)
+      const tbody = document.getElementById('heirsTableBody');
+      tbody.innerHTML = '';
+
+      const rowsToRender = Math.min(heirs, 12);
+      for (let i = 1; i <= rowsToRender; i++) {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50 transition-colors';
+        tr.innerHTML = `
+          <td class="py-2.5 px-4 font-semibold text-slate-800">Asignatario / Heredero #${i}</td>
+          <td class="py-2.5 px-3 text-right font-mono text-slate-600">${sharePct.toFixed(2)}%</td>
+          <td class="py-2.5 px-4 text-right font-mono font-bold text-slate-900">${formatCOP(perHeirShare)}</td>
+          <td class="py-2.5 px-4 text-right font-mono text-slate-700">${formatCOP(taxPerHeir)}</td>
+        `;
+        tbody.appendChild(tr);
+      }
+
+      if (heirs > 12) {
+        const extraRow = document.createElement('tr');
+        extraRow.className = 'bg-slate-50/90 text-slate-600 italic';
+        extraRow.innerHTML = `
+          <td colspan="4" class="py-2.5 px-4 text-center text-xs">
+            Mostrando 12 de ${heirs} asignatarios. El total consolidado contempla los ${heirs} asignatarios al 100.00%.
+          </td>
+        `;
+        tbody.appendChild(extraRow);
+      }
+
+      // Totales al pie de tabla
+      document.getElementById('tableTotalPct').textContent = '100.00%';
+      document.getElementById('tableTotalNet').textContent = formatCOP(netEstate);
+      document.getElementById('tableTotalTax').textContent = formatCOP(totalTax);
+    }
+
+    // =========================================================================
+    // Modal de Checkout Wompi
+    // =========================================================================
+    function openWompiModal() {
+      document.getElementById('wompiModal').classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function closeWompiModal() {
+      document.getElementById('wompiModal').classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+    }
+
+    function resetAndCloseWompiModal() {
+      document.getElementById('wompiCheckoutForm').reset();
+      document.getElementById('wompiCheckoutForm').classList.remove('hidden');
+      document.getElementById('wompiConfirmationBox').classList.add('hidden');
+      closeWompiModal();
+    }
+
+    function handleWompiSubmit(event) {
+      event.preventDefault();
+
+      const buyerName = document.getElementById('buyerName').value.trim();
+      const buyerDoc = document.getElementById('buyerDoc').value.trim();
+      const buyerPhone = document.getElementById('buyerPhone').value.trim();
+      const buyerEmail = document.getElementById('buyerEmail').value.trim();
+      const selectedMethod = document.querySelector('input[name="wompiMethod"]:checked')?.value || 'PSE';
+
+      // Aquí puedes lanzar el Widget oficial de Wompi (WidgetCheckout) usando WOMPI_PUBLIC_KEY
+      // y monto en centavos: LICENSE_PRICE_COP * 100 (120000000).
+      const referenceCode = 'GB-LIC-' + Date.now().toString().slice(-6);
+
+      document.getElementById('wompiCheckoutForm').classList.add('hidden');
+      document.getElementById('wompiConfirmationBox').classList.remove('hidden');
+
+      document.getElementById('wompiSummaryText').innerHTML =
+        `Hemos registrado los datos de <strong>${escapeHtml(buyerName)}</strong> para activar la licencia de <strong>Gestor de Bienes</strong> mediante <strong>Wompi (${escapeHtml(selectedMethod)})</strong>.`;
+
+      document.getElementById('wompiDetailCard').innerHTML = `
+        <div>Referencia: <strong>${referenceCode}</strong></div>
+        <div>Identificación: <strong>${escapeHtml(buyerDoc)}</strong></div>
+        <div>Correo: <strong>${escapeHtml(buyerEmail)}</strong></div>
+        <div>Teléfono: <strong>${escapeHtml(buyerPhone)}</strong></div>
+        <div>Pago único: <strong>${formatCOP(LICENSE_PRICE_COP)} COP</strong></div>
+        <div>Actualización anual opcional: <strong>${formatCOP(ANNUAL_UPDATE_PRICE_COP)} COP/año</strong></div>
+        <div>Llave pública configurada: <strong>${escapeHtml(WOMPI_PUBLIC_KEY)}</strong></div>
+      `;
+    }
+
+    // Sanitización básica para texto mostrado en el resumen del modal
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Cerrar modal con tecla Escape
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !document.getElementById('wompiModal').classList.contains('hidden')) {
+        closeWompiModal();
+      }
+    });
+
+    // Inicialización al cargar el documento
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('currentYear').textContent = String(new Date().getFullYear());
+      recalculateSimulator();
+    });
+  </script>
+</body>
+</html>
